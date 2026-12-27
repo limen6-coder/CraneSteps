@@ -9,7 +9,7 @@ main:not(#practice){text-align:left;max-width:1020px;width:90%;margin:5vh auto}h
 @media(max-width:760px){header{height:auto;flex-direction:column;padding:12px 0 6px;gap:10px}#menu button{padding:8px;font-size:13px}.grid{grid-template-columns:1fr;gap:10px}.card{padding:17px}.card b{margin:12px 0 2px;font-size:21px}#hero{padding:24px 6%}#hero svg{max-width:48%;height:auto}#hero p{max-width:65%}main:not(#practice){margin:22px auto}.heading button{padding:5px}.grid article{display:flex;align-items:center;justify-content:space-between}.grid article b{margin:0}}
 main#view{max-width:970px;margin:4vh auto 60px;line-height:1.6}#view.focus{text-align:center;max-width:800px}#view h1{font-size:clamp(56px,10vh,90px);line-height:1.25}#view h2{margin:10px 0;font-size:clamp(24px,3.3vw,34px)}.lead{font-size:17px;max-width:620px;margin:12px auto 24px}article{padding:24px 4%}#hero p{max-width:55%;margin:14px 0 24px}.grid{margin-top:12px}.card{padding:20px;line-height:1.5}.card b{font-size:21px}.chip,kbd{display:inline-block;background:var(--key);color:var(--ink);border:1px solid var(--edge);padding:5px 12px;border-radius:9px;margin:3px;font-weight:500}kbd{font:600 19px/1.5 monospace;box-shadow:0 2px var(--shadow);min-width:38px;padding:4px 8px}.pair{margin:25px 0}.pair:last-of-type kbd,.lit{background:var(--accent);color:var(--on)}.pair small{display:block;margin-bottom:6px}.key{line-height:1.1;aspect-ratio:1.04}.key small{font-size:11px;margin-top:4px}p{line-height:1.8}#msg{height:auto;min-height:24px}#menu{flex-wrap:wrap}.warn{color:var(--ink);background:var(--hover);padding:8px}a{color:var(--accent)}.tag{font-weight:600}details{margin:15px 0}summary{cursor:pointer;color:var(--accent)}.record{gap:8px;flex-wrap:wrap}.record button{padding:8px}.track{height:6px;background:var(--edge);border-radius:10px;overflow:hidden}.track div{height:100%;background:var(--accent)}input{accent-color:var(--accent)}.grid article{padding:20px}button:focus-visible{outline:2px solid var(--accent)}@media(max-width:650px){#menu button{padding:6px 7px}#view{margin-top:12px!important}.key small{font-size:9px}.key{height:46px}.key small{overflow-wrap:anywhere}kbd{font-size:15px;padding:3px;min-width:23px}#hero p{font-size:14px}.card b{margin:12px 0 0}.grid{gap:10px}.lead{font-size:15px}}
 .demo{margin:8px auto}.demo button{font-size:13px;padding:5px 11px}.pieces{display:flex;align-items:center;justify-content:center;gap:6px}.pieces button{font-size:26px;border:1px solid var(--edge);animation:expand .35s ease-out}.pieces span{font-size:15px;font-weight:600;color:var(--accent);margin-left:10px}@keyframes expand{from{transform:translateX(calc(-1 * var(--x)));opacity:.3}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}#view:has(.demo) h1{font-size:50px;margin:0}#view:has(.demo) article{padding:10px}#view:has(.demo) p{margin:4px auto}#view:has(.demo) #board{margin-top:6px;max-width:590px}#view:has(.demo) .key{aspect-ratio:1.25}#view:has(.demo){margin-top:12px}#view #pin{font:18px/1.4 monospace}#view .grid .card{min-width:0}#view .grid .card b{font-size:20px}
-</style>
+.pair kbd{animation:pop .45s both}.pair kbd:nth-child(3n){animation-delay:.12s}.pair kbd:nth-child(3n+1){animation-delay:.24s}.pair kbd.pressed{outline:2px solid var(--accent);outline-offset:3px;transform:translateY(3px)}@keyframes pop{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}#view .key small{font-size:10px;line-height:1.15}@media(max-width:480px){#view .key small{font-size:8px}#view .key{height:52px}}@media(prefers-reduced-motion:reduce){.pair kbd{animation:none!important}}</style>
 <header><strong><svg width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="var(--accent)"/><path fill="var(--on)" d="M4 10L20 17 27 8 36 13 28 12 23 28 14 32 18 24Z"/><path fill="var(--hover)" d="M4 10L18 24 23 28 20 17Z"/></svg>鹤步 <small>Crane Steps</small></strong><nav id="menu"></nav></header>
 
 <main id="view"></main><script>
@@ -31,7 +31,8 @@ try{Object.assign(db,JSON.parse(localStorage.getItem('crane6')||'{}'))}catch{vol
 function save(){try{localStorage.setItem('crane6',JSON.stringify(db))}catch{volatile=true}}
 let page='',step=0,run=null
 const btn=(t,fn,c='')=>`<button class="${c}" onclick="${fn}">${t}</button>`,cta=(t,f)=>btn(t,f,'primary')
-function show(p){
+function show(p){if(p==='intro')entered=''
+
  stopDemo();page=p;V.className=['intro','play'].includes(p)?'focus':''
  M.innerHTML=['首页','课程地图','练习','复习','统计','设置'].map((s,j)=>{let q=['home','map','play','review','stats','prefs'][j];return btn(s,"show('"+q+"')").replace('<button','<button aria-current="'+(p===q?'page':'false')+'"')}).join('')
  V.innerHTML=({home,map,play,stats,review,prefs,intro})[p]()+(volatile?'<p>浏览器禁止存储，进度仅本次有效。</p>':'')
@@ -46,12 +47,22 @@ const introData=[
 ['选一条适合你的路线','只想少敲键？先把双拼练熟就够了。熟悉双拼后，还可以学习按字形取码。','','','随时可以从课程地图切换路线。']]
 let entered=''
 function slide(j){step=j;entered='';show('intro')}
-function intro(){
+function intro(){if(step===0)entered=""
+
  let [title,body,a,b,note]=introData[step],test=step===1||step===2
  const line=(label,v)=>'<div class="pair"><small>'+label+'</small>'+[...v].map(x=>x===' '?'　':'<kbd>'+x+'</kbd>').join('')+'</div>'
- return `<section><span class="tag">认识双拼　·　0${step+1} / 06</span>${btn('跳过序章','finish(-1)')}</section><div class="track"><div style="width:${100*(step+1)/6}%"></div></div><article><h2>${title}</h2><p class="lead">${body}</p>${a?line('全拼',a)+line('小鹤双拼',b):''}${step===3?'<h2 id="daily">每天 1000 字，预计少按 1200 次</h2><input aria-label="每日输入字数" style="width:80%" type="range" min="100" max="5000" step="100" value="1000" oninput="$(\'daily\').textContent=\'每天 \'+value+\' 字，预计少按 \'+Math.round(value*1.2)+\' 次\'">':''}<p>${note}</p>${test?'<div id="trial">'+[...new Set(step===1?'HAC':'MCL')].map(a=>btn(a,"trial(\'"+a+"\')",'chip')).join('')+'<p id="feedback">用英文键盘输入，或点击上面的字母</p></div>':''}${step?btn('上一步','slide('+(step-1)+')'):''}${step===5?cta('从双拼开始','finish(0)')+btn('了解音形','finish(100)'):cta(step?'继续 →':'试试看 →','slide('+(step+1)+')').replace('<button','<button id="advance" '+(test?'hidden':''))}</article>`
+ return `<section><span class="tag">认识双拼　·　0${step+1} / 06</span>${btn('跳过序章','finish(-1)')}</section><div class="track"><div style="width:${100*(step+1)/6}%"></div></div><article><h2>${title}</h2><p class="lead">${body}</p>${a?line('全拼',a)+line('小鹤双拼',b):''}${step===3?'<h2 id="daily">每天 1000 字，预计少按 1200 次</h2><input aria-label="每日输入字数" style="width:80%" type="range" min="100" max="5000" step="100" value="1000" oninput="$(\'daily\').textContent=\'每天 \'+value+\' 字，预计少按 \'+Math.round(value*1.2)+\' 次\'">':''}<p>${note}</p>${step===0?'<p id="experiment">用英文键盘试打 SHUANGPIN，再打 ULPB，或直接继续。</p>':''}${test?'<div id="trial">'+[...new Set(step===1?'HAC':'MCL')].map(a=>btn(a,"trial(\'"+a+"\')",'chip')).join('')+'<p id="feedback">用英文键盘输入，或点击上面的字母</p></div>':''}${step?btn('上一步','slide('+(step-1)+')'):''}${step===5?cta('从双拼开始','finish(0)')+btn('了解音形','finish(100)'):cta(step?'继续 →':'试试看 →','slide('+(step+1)+')').replace('<button','<button id="advance" '+(test?'hidden':''))}</article>`
 }
-function trial(a){let s=step===1?'HC':'MC';if(![1,2].includes(step)||entered===s)return;if(s[entered.length]===a)entered+=a;else{$('feedback').textContent='再试一次，下一键是 '+s[entered.length];return}
+function trial(a){
+ if(step===0){
+ const goal='SHUANGPINULPB'
+ if(entered.length===goal.length)return
+ if(a===goal[entered.length])entered+=a
+ else{$('experiment').textContent='下一键 '+goal[entered.length];return}
+ document.querySelectorAll('.pair kbd')[entered.length-1].classList.add('pressed')
+ $('experiment').textContent=entered.length===13?'完成！全拼 9 键，双拼 4 键。':(entered.length<9?'全拼 '+entered.length+' / 9':'双拼 '+(entered.length-9)+' / 4')+'　下一键 '+goal[entered.length]
+ return}
+let s=step===1?'HC':'MC';if(![1,2].includes(step)||entered===s)return;if(s[entered.length]===a)entered+=a;else{$('feedback').textContent='再试一次，下一键是 '+s[entered.length];return}
 $('feedback').textContent=entered===s?'✓ '+entered+'　'+(step===1?'好':'猫'):entered+'　下一键 C';$('advance').hidden=entered!==s}
 function finish(n){db.seen=true;save();if(n<0)show('home');else if(n===100)start(splitAt);else start(n)}
 function prefs(){return '<h2>设置</h2><article><h3>界面配色</h3><nav id="themes">'+palettes.map((c,j)=>btn('<span style="background:#'+c.split(' ')[5]+'"></span>'+c.split(' ')[0],'db.theme='+j+';save();applyTheme(db.theme)')).join('')+'</nav></article><article><section><label for="help">显示编码提示</label><input id="help" type="checkbox" '+(db.help?'checked':'')+' onchange="db.help=this.checked;save()"></section><p>记录保存在当前浏览器，换设备或清除网站数据后不会自动恢复。</p>'+btn('重看序章','slide(0)')+'　<a href="https://flypy.cc/help/" target="_blank" rel="noopener">小鹤官方教程 ↗</a></article>'}
@@ -75,7 +86,7 @@ add('单韵母','a、o、e、i、u 保持原键。ü 用 V，遇到 j、q、x、
 add('双字母声母','第一键也能压缩。zh 用 V，ch 用 I，sh 用 U。','知zhi 吃chi 是shi 车che 竹zhu 时shi 试shi 书shu')
 add('ei · ou · iu','ei 用 W，ou 用 Z，iu 用 Q。','飞fei 走zou 牛niu 美mei 口kou 六liu')
 add('an · en · in','前鼻音依次用 J、F、B。','山shan 人ren 心xin 看kan 门men 林lin 拼pin')
-add('ang · eng · ing','后鼻音依次用 H、G、K。比较「林」和「灵」。','方fang 风feng 星xing 长chang 成cheng 林lin 灵ling')
+add('ang · eng · ing','后鼻音依次用 H、G、K。比较「林」和「灵」。','方fang 风feng 星xing 常chang 成cheng 林lin 灵ling')
 add('ong · iong','两个韵母共用 S，声母会帮你区分。','中zhong 东dong 熊xiong 同tong 穷qiong 松song')
 add('ia · ua · ie','ia 和 ua 共用 X，ie 用 P。','家jia 花hua 写xie 夏xia 画hua 街jie')
 add('iao · ian','iao 在 N，ian 在 M。','小xiao 天tian 笑xiao 面mian 鸟niao 年nian')
@@ -90,7 +101,11 @@ function target(){let j=lessons.findIndex((_,i)=>!complete(i));return j<0?0:j}
 function cards(a,b){return '<div class="grid">'+lessons.slice(a,b).map((l,i)=>{let j=i+a;return btn('<section><em>'+String(j+1).padStart(2,'0')+'</em><small>'+(complete(j)?'✓ 已完成':l.list.length+' 题')+'　↗</small></section><b>'+l.title+'</b><small>'+l.list.slice(0,5).map(q=>q.c).join('　')+'</small>','start('+j+')','card')}).join('')+'</div>'}
 function home(){let active=run&&!run.done,j=active?run.j:target(),l=active?run:lessons[j];return '<section><h2>今日学习</h2>'+btn('重看序章','slide(0)')+'</section><article id="hero">'+art+'<span class="tag">鹤步　/　'+l.kind+'</span><h2>'+l.title+'</h2><p>'+l.rule+'</p>'+cta(active?'继续练习 →':'开始练习 →',active?"show('play')":'start('+j+')')+'</article>'+summary()+'<section class="heading"><h3>双拼入门</h3>'+btn('全部课程 →',"show('map')")+'</section>'+cards(0,3)}
 function map(){return '<section><h2>课程地图</h2>'+btn('序章 · 认识双拼','slide(0)')+'</section><h3>01　小鹤双拼 · '+lessons.slice(0,splitAt).filter((_,i)=>complete(i)).length+' / '+splitAt+'</h3>'+cards(0,splitAt)+shapeMap()}
-function start(j,l=lessons[j]){run={...l,j,pos:0,k:0,miss:[],errors:0,done:false};show('play')}
+function start(j,l=lessons[j]){db.seen=true;save();run={...l,j,pos:0,k:0,miss:[],errors:0,done:false};show('play')}
+function finger(a){
+ let keys=['QAZ','WSX','EDC','RFVTGB','YHNUJM','IK','OL','P']
+ return ['左手小指','左手无名指','左手中指','左手食指','右手食指','右手中指','右手无名指','右手小指'][keys.findIndex(k=>k.includes(a))]
+}
 function play(){
  if(!run){let j=target();run={...lessons[j],j,pos:0,k:0,miss:[],errors:0,done:false}}
  let r=run,q=r.list[r.pos],total=r.list.length
@@ -99,7 +114,7 @@ function play(){
  if(q.id.startsWith('音')){for(let [v,a] of Object.entries({...layout,...onset}))if(v!==a&&!['üan','ün','üe'].includes(v))labels[a]=(labels[a]?labels[a]+' ':'')+v}
  else if(q.parts)labels=r.k<2?{}:roots()
  let keyboard=['qwertyuiop','asdfghjkl','zxcvbnm'].map(row=>'<div class="row">'+[...row].map(a=>btn(a.toUpperCase()+'<small>'+(on?(labels[a]||'　'):'　')+'</small>',"hit('"+a.toUpperCase()+"')",'key'+(on&&a.toUpperCase()===q.code[r.k]?' hot':'' )).replace('<button','<button id="key'+a.toUpperCase()+'"')).join('')+'</div>').join('')
- return `<section><b>${r.title}　${r.pos+1} / ${total}</b>${btn(on?'隐藏提示':'显示提示','db.help=!db.help;save();refresh()')}</section><div class="track"><div style="width:${100*r.pos/total}%"></div></div><article><p>${on?r.rule:'凭记忆输入 · 需要帮助时开启提示'}</p><small>${q.mode||"双拼 · 两键" }</small><h1>${q.c}</h1><div id="pin">${on?q.hint:'　'}</div>${extra(q)}<div id="slots">${[...q.code].map((a,i)=>'<i class="'+(i===r.k?'next':'')+'">'+(i<r.k?a:'&nbsp;')+'</i>').join('')}</div><p id="msg" aria-live="polite">${on?'下一键　'+q.code[r.k]:'第 '+(r.k+1)+' 键'}</p><div id="board">${keyboard}</div></article><footer>使用英文输入源，或点击字母键 ${btn('重新练习','start(run.j,run)')}</footer>`
+ return `<section><b>${r.title}　${r.pos+1} / ${total}</b>${btn(on?'隐藏提示':'显示提示','db.help=!db.help;save();refresh()')}</section><div class="track"><div style="width:${100*r.pos/total}%"></div></div><article><p>${on?r.rule:'凭记忆输入 · 需要帮助时开启提示'}</p><small>${q.mode||"双拼 · 两键" }</small><h1>${q.c}</h1><div id="pin">${on?q.hint:'　'}</div>${extra(q)}<div id="slots">${[...q.code].map((a,i)=>'<i class="'+(i===r.k?'next':'')+'">'+(i<r.k?a:'&nbsp;')+'</i>').join('')}</div><p id="msg" aria-live="polite">${on?'下一键　'+q.code[r.k]+'　·　'+finger(q.code[r.k]):'第 '+(r.k+1)+' 键'}</p><div id="board">${keyboard}</div></article><footer>使用英文输入源，或点击字母键 ${btn('重新练习','start(run.j,run)')}</footer>`
 }
 function refresh(){stopDemo();V.innerHTML=play()}
 function hit(a){
@@ -152,7 +167,7 @@ function shapeGroup(title,rule,data){
 }
 shapeGroup('四键认识音形','前两键打读音，后两键打首形和末形。比如「好」取女和子。','好/hao/hcnz/女子/L 妈/ma/manm/女马/L 吗/ma/makm/口马/L 明/ming/mkoo/日月/L 林/lin/lbmm/木木/L 朋/peng/pgoo/月月/L')
 shapeGroup('上下结构','按结构先看上部，再看下部。末形相同的「好」和「字」都以 Z 收尾。','字/zi/zibz/宀子/T 宝/bao/bcby/宀玉/T 早/zao/zcou/日十/T 星/xing/xkou/日生/T 男/nan/njtl/田力/T 音/yin/yblo/立日/T 忠/zhong/vsvx/中心/T')
-shapeGroup('同音字分流','先输入相同的读音，再用形码分流。清、情、请的首形各不相同。','清/qing/qkdo/氵龶月/L 情/qing/qkxo/忄龶月/L 请/qing/qkyo/讠龶月/L 时/shi/uioc/日寸/L 是/shi/uior/日一人/T 试/shi/uiyg/讠弋工/L')
+shapeGroup('同音字分流','按取码顺序看首末，省略号代表略去的部分。先输入相同的读音，再用形码分流。清、情、请的首形各不相同。','清/qing/qkdo/氵龶月/L 情/qing/qkxo/忄龶月/L 请/qing/qkyo/讠龶月/L 时/shi/uioc/日寸/L 是/shi/uior/日…人/T 试/shi/uiyg/讠弋工/L')
 shapeGroup('取首末，跳过中间','先找符合规则的较大字根。遇到三个部件，只编码首末两形。','语/yu/yuyk/讠五口/L 树/shu/uumc/木又寸/L 想/xiang/xlmx/木目心/T 森/sen/sfmm/木木木/T 草/cao/cccu/艹日十/T')
 shapeGroup('包围结构','先取外框再看里面。「国」先取囗，封口的横已计入外框。','国/guo/goky/囗玉/B 因/yin/ybkd/囗大/B 问/wen/wfmk/门口/B 闻/wen/wfme/门耳/B')
 shapeGroup('笔画兜底','无合适字根时再取笔画。这里只练独体字的拆法，作部件时可能整体取码。','土/tu/tuua/十一/P 八/ba/bapn/丿ㄟ/P 木/mu/muun/十ㄟ/P 门/men/mfdv/丶乛/P')
@@ -173,7 +188,7 @@ function roots(){
  for(let [part,k] of Object.entries(rootKeys)){let x=k.toLowerCase();labels[x]=(labels[x]||'')+part}
  return labels
 }
-function rootMap(){return '<details><summary>查看本章 '+Object.keys(rootKeys).length+' 个字根与笔画 · 点击专项练习</summary>'+Object.entries(roots()).sort().map(([k,v])=>btn(k.toUpperCase()+'　'+v,"rootDrill('"+k+"')",'chip')).join('')+'</details>'.replace('','')}
+function rootMap(){return '<details><summary>查看本章 '+Object.keys(rootKeys).length+' 个字根与笔画 · 点击专项练习</summary>'+Object.entries(roots()).sort().map(([k,v])=>btn(k.toUpperCase()+'　'+v,"rootDrill('"+k+"')",'chip')).join('')+'</details>'}
 function rootDrill(k){
  let list=Object.values(catalog).filter(q=>q.parts&&q.code.slice(2).includes(k.toUpperCase()))
  start(-1,{title:'字根专项 · '+k.toUpperCase(),rule:'留意 '+roots()[k]+' 在首形或末形的位置，打出完整四码。',kind:'音形',list})
