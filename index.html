@@ -109,7 +109,19 @@ function hit(a){
  refresh()
 }
 function shapeMap(){return ''}function extra(){return ''}function roots(){return {}}
-function summary(){return ''}function stats(){return home()}function review(){return home()}function record(r){db.history.push({j:r.j});save()}
+function day(n=0){let d=new Date();d.setDate(d.getDate()-n);return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('/')}
+function record(r,count){db.history.push({j:r.j,title:r.title,count,qty:r.pos,errors:r.errors,day:day(),miss:[...new Set(r.miss)],acc:r.acc,help:db.help});learn(r);save()}
+function metrics(){
+ let total=0,wrong=0,today=0,qty=0
+ for(let h of db.history){total+=h.count;wrong+=h.errors;qty+=h.qty;if(h.day===day())today+=h.qty}
+ return '<div class="grid">'+['今日完成','累计练习','按键准确率'].map((t,i)=>'<article><small>'+t+'</small><b>'+[today+' 题',qty+' 题',total?Math.round(total*100/(wrong+total))+'%':'—'][i]+'</b></article>').join('')+'</div>'
+}
+function summary(){return '<br>'+metrics()+reminder()}
+function stats(){
+ let w=Array.from({length:7},(_,i)=>db.history.filter(h=>h.day===day(6-i)).reduce((s,h)=>s+h.qty,0))
+ return '<h2>学习统计</h2>'+metrics()+'<article><h3>最近七天 · 练习题数</h3><div class="week">'+w.map((v,i)=>'<div>'+v+'<span style="height:'+Math.max(2,85*v/Math.max(...w,1))+'px"></span><small>'+(i===6?'今天':day(6-i).split('/')[2]+'日')+'</small></div>').join('')+'</div></article><article><section><h3>最近十次</h3>'+btn('去复习 →',"show('review')")+'</section>'+(db.history.slice(-10).reverse().map(h=>'<section class="record"><div>'+h.title+'<br><small>'+h.day+' · '+h.qty+' 题 · '+h.errors+' 次错键</small></div><b>'+h.acc+'%</b><small>'+(h.miss.length?'巩固 '+h.miss.map(x=>catalog[x].c).join(' '):'全部正确')+'</small>'+(h.j>=0?btn('重练','start('+h.j+')'):'')+'</section>').join('')||'<p>完成一节练习后，这里会显示你的成绩。</p>')+'</article>'
+}
+function learn(){}function reminder(){return ''}function review(){return home()}
 
 show(db.seen?'home':'intro')
 </script></html>
