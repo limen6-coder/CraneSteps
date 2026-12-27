@@ -54,9 +54,62 @@ function trial(a){let s=step===1?'HC':'MC';if(![1,2].includes(step)||entered===s
 $('feedback').textContent=entered===s?'✓ '+entered+'　'+(step===1?'好':'猫'):entered+'　下一键 C';$('advance').hidden=entered!==s}
 function finish(n){db.seen=true;save();if(n<0)show('home');else if(n===100)show('map');else start(n)}
 function prefs(){return '<h2>设置</h2><article><h3>界面配色</h3><nav id="themes">'+palettes.map((c,j)=>btn('<span style="background:#'+c.split(' ')[5]+'"></span>'+c.split(' ')[0],'db.theme='+j+';save();applyTheme(db.theme)')).join('')+'</nav></article><article><section><label for="help">显示编码提示</label><input id="help" type="checkbox" '+(db.help?'checked':'')+' onchange="db.help=this.checked;save()"></section><p>记录保存在当前浏览器，换设备或清除网站数据后不会自动恢复。</p>'+btn('重看序章','slide(0)')+'　<a href="https://flypy.cc/help/" target="_blank" rel="noopener">小鹤官方教程 ↗</a></article>'}
-function home(){return '<article id="hero">'+art+'<span class="tag">CRANE STEPS　/　鹤步</span><h2>从两个键开始</h2><p>先认识读音，再认识字形。</p>'+cta('认识双拼','slide(0)')+'</article>'}
-function map(){return home()} function play(){return home()} function stats(){return home()} function review(){return home()}
 document.addEventListener('keydown',e=>{if(e.isComposing||e.repeat||e.ctrlKey||e.altKey||e.metaKey||!/^[a-z]$/i.test(e.key))return;let a=e.key.toUpperCase();if(page==='intro')trial(a);if(page==='play'&&run)hit(a)})
-show(db.seen?'home':'intro')
+const syll='q:iu w:ei e:e r:uan,üan t:ue,üe y:un,ün u:u i:i o:o,uo p:ie a:a s:ong,iong d:ai f:en g:eng h:ang j:an k:ing,uai l:iang,uang z:ou x:ia,ua c:ao v:ui,ü b:in n:iao m:ian'
+const layout={},onset={zh:'v',ch:'i',sh:'u'}
+for(let row of syll.split(' ')){let [key,all]=row.split(':');all.split(',').forEach(v=>layout[v]=key)}
+const lessons=[],catalog={}
+function add(title,rule,data,kind='双拼'){
+ let list=data.split(' ').map(raw=>{
+ let c=raw[0],py=raw.slice(1),head=py.match(/^(zh|ch|sh|[^aoe])/)?.[0]||'',tail=py.slice(head.length)
+ let code=(head?(onset[head]||head)+layout[tail]:py.length===2?py:py[0]+layout[py]).toUpperCase()
+ if(code.length!==2)throw Error(raw)
+ let hint=head?head+' → '+code[0]+'　·　'+tail+' → '+code[1]:'零声母　'+py+' → '+code
+ return catalog['音'+c]={id:'音'+c,c,py,code,hint}
+ });lessons.push({title,rule,list,kind})
+}
+add('韵母 ao','把 ao 放在 C。先按声母，再按 C。','好hao 老lao 猫mao 到dao 跑pao 早zao 高gao 包bao')
+add('韵母 ai','ai 在 D。比较「买」和「猫」的第二键。','来lai 买mai 白bai 开kai 太tai 海hai 买mai 猫mao')
+add('单韵母','a、o、e、i、u 保持原键。ü 用 V，遇到 j、q、x、y 后按拼音写法用 u。','妈ma 波bo 河he 米mi 路lu 女nü 绿lü 去qu')
+add('双字母声母','第一键也能压缩。zh 用 V，ch 用 I，sh 用 U。','知zhi 吃chi 是shi 车che 竹zhu 时shi 试shi 书shu')
+add('ei · ou · iu','ei 用 W，ou 用 Z，iu 用 Q。','飞fei 走zou 牛niu 美mei 口kou 六liu')
+add('an · en · in','前鼻音依次用 J、F、B。','山shan 人ren 心xin 看kan 门men 林lin 拼pin')
+add('ang · eng · ing','后鼻音依次用 H、G、K。比较「林」和「灵」。','方fang 风feng 星xing 长chang 成cheng 林lin 灵ling')
+add('ong · iong','两个韵母共用 S，声母会帮你区分。','中zhong 东dong 熊xiong 同tong 穷qiong 松song')
+add('ia · ua · ie','ia 和 ua 共用 X，ie 用 P。','家jia 花hua 写xie 夏xia 画hua 街jie')
+add('iao · ian','iao 在 N，ian 在 M。','小xiao 天tian 笑xiao 面mian 鸟niao 年nian')
+add('uo · ui · uai','uo 在 O，ui 在 V，uai 和 ing 共用 K。','国guo 水shui 快kuai 多duo 回hui 块kuai')
+add('uan · un · üe','uan 用 R，un 用 Y，ue 和 üe 用 T。','关guan 村cun 月yue 雪xue 略lüe 圆yuan 云yun')
+add('iang · uang','两组长韵母都在 L。现在试试开场的「双拼」。','想xiang 光guang 两liang 床chuang 双shuang 拼pin')
+add('零声母','没有声母时，两字母照打。一个或三个字母就先取首字母，再按韵母键。','啊a 哦o 额e 爱ai 恩en 欧ou 二er 昂ang')
+add('综合 · 双拼的节奏','先试着关闭提示，按两个键一个音节的节奏输入。','我wo 想xiang 成cheng 为wei 一yi 个ge 更geng 好hao 的de 人ren')
+const splitAt=lessons.length
+function complete(j){return db.history.some(h=>h.j===j)}
+function target(){let j=lessons.findIndex((_,i)=>!complete(i));return j<0?0:j}
+function cards(a,b){return '<div class="grid">'+lessons.slice(a,b).map((l,i)=>{let j=i+a;return btn('<section><em>'+String(j+1).padStart(2,'0')+'</em><small>'+(complete(j)?'✓ 已完成':l.list.length+' 题')+'　↗</small></section><b>'+l.title+'</b><small>'+l.list.slice(0,5).map(q=>q.c).join('　')+'</small>','start('+j+')','card')}).join('')+'</div>'}
+function home(){let active=run&&!run.done,j=active?run.j:target(),l=active?run:lessons[j];return '<section><h2>今日学习</h2>'+btn('重看序章','slide(0)')+'</section><article id="hero">'+art+'<span class="tag">鹤步　/　'+l.kind+'</span><h2>'+l.title+'</h2><p>'+l.rule+'</p>'+cta(active?'继续练习 →':'开始练习 →',active?"show('play')":'start('+j+')')+'</article>'+summary()+'<section class="heading"><h3>双拼入门</h3>'+btn('全部课程 →',"show('map')")+'</section>'+cards(0,3)}
+function map(){return '<section><h2>课程地图</h2>'+btn('序章 · 认识双拼','slide(0)')+'</section><h3>01　小鹤双拼 · '+lessons.slice(0,splitAt).filter((_,i)=>complete(i)).length+' / '+splitAt+'</h3>'+cards(0,splitAt)+shapeMap()}
+function start(j,l=lessons[j]){run={...l,j,pos:0,k:0,miss:[],errors:0,done:false};show('play')}
+function play(){
+ if(!run){let j=target();run={...lessons[j],j,pos:0,k:0,miss:[],errors:0,done:false}}
+ let r=run,q=r.list[r.pos],total=r.list.length
+ if(r.done)return '<article><span class="tag">✓　'+r.title+'</span><h2>按键准确率 '+r.acc+'%</h2><p>'+(r.errors?'需要巩固　'+[...new Set(r.miss.map(id=>catalog[id].c))].join('　'):'全部正确')+'</p>'+btn('再练一次','start(run.j,run)')+btn('查看统计',"show('stats')")+(r.j>=0&&lessons[r.j+1]?cta('下一课 →','start('+(r.j+1)+')'):cta('回到首页',"show('home')"))+'</article>'
+ let on=db.help,labels={}
+ if(q.id.startsWith('音')){for(let [v,a] of Object.entries({...layout,...onset}))if(v!==a&&!['üan','ün','üe'].includes(v))labels[a]=(labels[a]?labels[a]+' ':'')+v}
+ else labels=roots()
+ let keyboard=['qwertyuiop','asdfghjkl','zxcvbnm'].map(row=>'<div class="row">'+[...row].map(a=>btn(a.toUpperCase()+'<small>'+(on?(labels[a]||'　'):'　')+'</small>',"hit('"+a.toUpperCase()+"')",'key'+(on&&a.toUpperCase()===q.code[r.k]?' hot':'' )).replace('<button','<button id="key'+a.toUpperCase()+'"')).join('')+'</div>').join('')
+ return `<section><b>${r.title}　${r.pos+1} / ${total}</b>${btn(on?'隐藏提示':'显示提示','db.help=!db.help;save();refresh()')}</section><div class="track"><div style="width:${100*r.pos/total}%"></div></div><article><p>${on?r.rule:'凭记忆输入 · 需要帮助时开启提示'}</p><h1>${q.c}</h1><div id="pin">${on?q.hint:'　'}</div>${extra(q)}<div id="slots">${[...q.code].map((a,i)=>'<i class="'+(i===r.k?'next':'')+'">'+(i<r.k?a:'&nbsp;')+'</i>').join('')}</div><p id="msg" aria-live="polite">${on?'下一键　'+q.code[r.k]:'第 '+(r.k+1)+' 键'}</p><div id="board">${keyboard}</div></article><footer>使用英文输入源，或点击字母键 ${btn('重新练习','start(run.j,run)')}</footer>`
+}
+function refresh(){V.innerHTML=play()}
+function hit(a){
+ let r=run;if(!r||r.done||page!=='play')return
+ let q=r.list[r.pos];if(a!==q.code[r.k]){r.errors++;r.miss.push(q.id);$('key'+a).classList.add('bad');$('msg').textContent='按了 '+a+'，再试一次'+(db.help?' · 应按 '+q.code[r.k]:'');return}
+ if(++r.k===q.code.length){r.pos++;r.k=0}
+ if(r.pos===r.list.length){r.done=true;let count=r.list.reduce((v,x)=>v+x.code.length,0);r.acc=Math.round(100*count/(count+r.errors));record(r,count);scrollTo(0,0)}
+ refresh()
+}
+function shapeMap(){return ''}function extra(){return ''}function roots(){return {}}
+function summary(){return ''}function stats(){return home()}function review(){return home()}function record(r){db.history.push({j:r.j});save()}
 
+show(db.seen?'home':'intro')
 </script></html>
