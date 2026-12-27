@@ -52,7 +52,7 @@ function intro(){
 }
 function trial(a){let s=step===1?'HC':'MC';if(![1,2].includes(step)||entered===s)return;if(s[entered.length]===a)entered+=a;else{$('feedback').textContent='再试一次，下一键是 '+s[entered.length];return}
 $('feedback').textContent=entered===s?'✓ '+entered+'　'+(step===1?'好':'猫'):entered+'　下一键 C';$('advance').hidden=entered!==s}
-function finish(n){db.seen=true;save();if(n<0)show('home');else if(n===100)show('map');else start(n)}
+function finish(n){db.seen=true;save();if(n<0)show('home');else if(n===100)start(splitAt);else start(n)}
 function prefs(){return '<h2>设置</h2><article><h3>界面配色</h3><nav id="themes">'+palettes.map((c,j)=>btn('<span style="background:#'+c.split(' ')[5]+'"></span>'+c.split(' ')[0],'db.theme='+j+';save();applyTheme(db.theme)')).join('')+'</nav></article><article><section><label for="help">显示编码提示</label><input id="help" type="checkbox" '+(db.help?'checked':'')+' onchange="db.help=this.checked;save()"></section><p>记录保存在当前浏览器，换设备或清除网站数据后不会自动恢复。</p>'+btn('重看序章','slide(0)')+'　<a href="https://flypy.cc/help/" target="_blank" rel="noopener">小鹤官方教程 ↗</a></article>'}
 document.addEventListener('keydown',e=>{if(e.isComposing||e.repeat||e.ctrlKey||e.altKey||e.metaKey||!/^[a-z]$/i.test(e.key))return;let a=e.key.toUpperCase();if(page==='intro')trial(a);if(page==='play'&&run)hit(a)})
 const syll='q:iu w:ei e:e r:uan,üan t:ue,üe y:un,ün u:u i:i o:o,uo p:ie a:a s:ong,iong d:ai f:en g:eng h:ang j:an k:ing,uai l:iang,uang z:ou x:ia,ua c:ao v:ui,ü b:in n:iao m:ian'
@@ -121,7 +121,26 @@ function stats(){
  let w=Array.from({length:7},(_,i)=>db.history.filter(h=>h.day===day(6-i)).reduce((s,h)=>s+h.qty,0))
  return '<h2>学习统计</h2>'+metrics()+'<article><h3>最近七天 · 练习题数</h3><div class="week">'+w.map((v,i)=>'<div>'+v+'<span style="height:'+Math.max(2,85*v/Math.max(...w,1))+'px"></span><small>'+(i===6?'今天':day(6-i).split('/')[2]+'日')+'</small></div>').join('')+'</div></article><article><section><h3>最近十次</h3>'+btn('去复习 →',"show('review')")+'</section>'+(db.history.slice(-10).reverse().map(h=>'<section class="record"><div>'+h.title+'<br><small>'+h.day+' · '+h.qty+' 题 · '+h.errors+' 次错键</small></div><b>'+h.acc+'%</b><small>'+(h.miss.length?'巩固 '+h.miss.map(x=>catalog[x].c).join(' '):'全部正确')+'</small>'+(h.j>=0?btn('重练','start('+h.j+')'):'')+'</section>').join('')||'<p>完成一节练习后，这里会显示你的成绩。</p>')+'</article>'
 }
-function learn(){}function reminder(){return ''}function review(){return home()}
+function learn(r){
+ for(let id of new Set(r.list.map(q=>q.id))){
+ let s=db.skills[id]||{level:0,mistakes:0,tries:0}
+ s.tries++
+ if(r.miss.includes(id)){s.level=0;s.mistakes++}else s.level=Math.min(s.level+1,6)
+ s.due=Date.now()+[0,1,3,7,14,30,60][s.level]*86400000
+ db.skills[id]=s
+ }}
+function queue(){return Object.keys(db.skills).filter(id=>catalog[id]).sort((a,b)=>{let x=db.skills[a],y=db.skills[b];return (x.due>Date.now())-(y.due>Date.now())||x.level-y.level||y.mistakes-x.mistakes||x.due-y.due})}
+function due(){return queue().filter(id=>db.skills[id].due<=Date.now())}
+function reminder(){return due().length?'<section class="record">有 '+due().length+' 题需要复习'+btn('开始复习 →','revise(true)')+'</section>':''}
+function revise(only){
+ let ids=(only?due():queue()).slice(0,8);if(!ids.length)return show('review')
+ start(-1,{kind:'复习',title:only?'到期复习':'薄弱项训练',rule:'按题目所示输入编码，错题会再次进入复习。',list:ids.map(id=>catalog[id])})
+}
+function review(){
+ let ids=queue(),d=due()
+ return '<h2>复习</h2><article><h3>'+d.length+' 题到期 · '+ids.length+' 题已学</h3><p>每组最多 8 题。错题立即安排，答对后间隔 1、3、7、14、30、60 天。优先练到期、连续答对次数少、出错多的题。</p>'+(d.length?cta('复习到期题','revise(true)'):'')+(ids.length?btn('提前巩固薄弱项','revise(false)'):cta('开始第一课','start(0)'))+'</article>'+(ids.length?'<article><h3>复习队列</h3>'+ids.map(id=>{let s=db.skills[id];return '<section class="record"><b>'+catalog[id].c+'</b><small>'+id[0]+' · '+s.mistakes+' 次出错</small><small>'+(s.due<=Date.now()?'现在':new Date(s.due).toLocaleDateString('zh-CN'))+'</small>'+btn('单练', 'single('+ids.indexOf(id)+')')+'</section>'}).join('')+'</article>':'')
+}
+function single(i){start(-1,{title:'单题巩固',rule:'根据提示完成本题。',kind:'复习',list:[catalog[queue()[i]]]})}
 
 show(db.seen?'home':'intro')
 </script></html>
