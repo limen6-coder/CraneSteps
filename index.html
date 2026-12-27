@@ -96,9 +96,9 @@ function play(){
  if(r.done)return '<article><span class="tag">✓　'+r.title+'</span><h2>按键准确率 '+r.acc+'%</h2><p>'+(r.errors?'需要巩固　'+[...new Set(r.miss.map(id=>catalog[id].c))].join('　'):'全部正确')+'</p>'+btn('再练一次','start(run.j,run)')+btn('查看统计',"show('stats')")+(r.j>=0&&lessons[r.j+1]?cta('下一课 →','start('+(r.j+1)+')'):cta('回到首页',"show('home')"))+'</article>'
  let on=db.help,labels={}
  if(q.id.startsWith('音')){for(let [v,a] of Object.entries({...layout,...onset}))if(v!==a&&!['üan','ün','üe'].includes(v))labels[a]=(labels[a]?labels[a]+' ':'')+v}
- else labels=roots()
+ else if(q.parts)labels=r.k<2?{}:roots()
  let keyboard=['qwertyuiop','asdfghjkl','zxcvbnm'].map(row=>'<div class="row">'+[...row].map(a=>btn(a.toUpperCase()+'<small>'+(on?(labels[a]||'　'):'　')+'</small>',"hit('"+a.toUpperCase()+"')",'key'+(on&&a.toUpperCase()===q.code[r.k]?' hot':'' )).replace('<button','<button id="key'+a.toUpperCase()+'"')).join('')+'</div>').join('')
- return `<section><b>${r.title}　${r.pos+1} / ${total}</b>${btn(on?'隐藏提示':'显示提示','db.help=!db.help;save();refresh()')}</section><div class="track"><div style="width:${100*r.pos/total}%"></div></div><article><p>${on?r.rule:'凭记忆输入 · 需要帮助时开启提示'}</p><h1>${q.c}</h1><div id="pin">${on?q.hint:'　'}</div>${extra(q)}<div id="slots">${[...q.code].map((a,i)=>'<i class="'+(i===r.k?'next':'')+'">'+(i<r.k?a:'&nbsp;')+'</i>').join('')}</div><p id="msg" aria-live="polite">${on?'下一键　'+q.code[r.k]:'第 '+(r.k+1)+' 键'}</p><div id="board">${keyboard}</div></article><footer>使用英文输入源，或点击字母键 ${btn('重新练习','start(run.j,run)')}</footer>`
+ return `<section><b>${r.title}　${r.pos+1} / ${total}</b>${btn(on?'隐藏提示':'显示提示','db.help=!db.help;save();refresh()')}</section><div class="track"><div style="width:${100*r.pos/total}%"></div></div><article><p>${on?r.rule:'凭记忆输入 · 需要帮助时开启提示'}</p><small>${q.mode||"双拼 · 两键" }</small><h1>${q.c}</h1><div id="pin">${on?q.hint:'　'}</div>${extra(q)}<div id="slots">${[...q.code].map((a,i)=>'<i class="'+(i===r.k?'next':'')+'">'+(i<r.k?a:'&nbsp;')+'</i>').join('')}</div><p id="msg" aria-live="polite">${on?'下一键　'+q.code[r.k]:'第 '+(r.k+1)+' 键'}</p><div id="board">${keyboard}</div></article><footer>使用英文输入源，或点击字母键 ${btn('重新练习','start(run.j,run)')}</footer>`
 }
 function refresh(){V.innerHTML=play()}
 function hit(a){
@@ -108,7 +108,6 @@ function hit(a){
  if(r.pos===r.list.length){r.done=true;let count=r.list.reduce((v,x)=>v+x.code.length,0);r.acc=Math.round(100*count/(count+r.errors));record(r,count);scrollTo(0,0)}
  refresh()
 }
-function shapeMap(){return ''}function extra(){return ''}function roots(){return {}}
 function day(n=0){let d=new Date();d.setDate(d.getDate()-n);return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('/')}
 function record(r,count){db.history.push({j:r.j,title:r.title,count,qty:r.pos,errors:r.errors,day:day(),miss:[...new Set(r.miss)],acc:r.acc,help:db.help});learn(r);save()}
 function metrics(){
@@ -141,6 +140,29 @@ function review(){
  return '<h2>复习</h2><article><h3>'+d.length+' 题到期 · '+ids.length+' 题已学</h3><p>每组最多 8 题。错题立即安排，答对后间隔 1、3、7、14、30、60 天。优先练到期、连续答对次数少、出错多的题。</p>'+(d.length?cta('复习到期题','revise(true)'):'')+(ids.length?btn('提前巩固薄弱项','revise(false)'):cta('开始第一课','start(0)'))+'</article>'+(ids.length?'<article><h3>复习队列</h3>'+ids.map(id=>{let s=db.skills[id];return '<section class="record"><b>'+catalog[id].c+'</b><small>'+id[0]+' · '+s.mistakes+' 次出错</small><small>'+(s.due<=Date.now()?'现在':new Date(s.due).toLocaleDateString('zh-CN'))+'</small>'+btn('单练', 'single('+ids.indexOf(id)+')')+'</section>'}).join('')+'</article>':'')
 }
 function single(i){start(-1,{title:'单题巩固',rule:'根据提示完成本题。',kind:'复习',list:[catalog[queue()[i]]]})}
+function group(title,rule,kind,entries){
+ let list=entries.map(q=>catalog[q.id]=q);lessons.push({title,rule,list,kind})
+}
+function shapeGroup(title,rule,data){
+ group(title,rule,'音形',data.split(' ').map(x=>{
+ let [c,py,key,parts,axis]=x.split('/'),code=key.toUpperCase()
+ return {id:'形'+c,mode:'音形 · 单字全码',c,py,code,parts,axis,hint:py+' → '+code.slice(0,2)+'　'+parts[0]+' → '+code[2]+'　'+parts.at(-1)+' → '+code[3]}
+ }))
+}
+shapeGroup('四键认识音形','前两键打读音，后两键打首形和末形。比如「好」取女和子。','好/hao/hcnz/女子/L 妈/ma/manm/女马/L 吗/ma/makm/口马/L 明/ming/mkoo/日月/L 林/lin/lbmm/木木/L 朋/peng/pgoo/月月/L')
+shapeGroup('上下结构','按结构先看上部，再看下部。末形相同的「好」和「字」都以 Z 收尾。','字/zi/zibz/宀子/T 宝/bao/bcby/宀玉/T 早/zao/zcou/日十/T 星/xing/xkou/日生/T 男/nan/njtl/田力/T 音/yin/yblo/立日/T 忠/zhong/vsvx/中心/T')
+shapeGroup('同音字分流','先输入相同的读音，再用形码分流。清、情、请的首形各不相同。','清/qing/qkdo/氵龶月/L 情/qing/qkxo/忄龶月/L 请/qing/qkyo/讠龶月/L 时/shi/uioc/日寸/L 是/shi/uior/日一人/T 试/shi/uiyg/讠弋工/L')
+shapeGroup('取首末，跳过中间','先找符合规则的较大字根。遇到三个部件，只编码首末两形。','语/yu/yuyk/讠五口/L 树/shu/uumc/木又寸/L 想/xiang/xlmx/木目心/T 森/sen/sfmm/木木木/T 草/cao/cccu/艹日十/T')
+shapeGroup('包围结构','先取外框再看里面。「国」先取囗，封口的横已计入外框。','国/guo/goky/囗玉/B 因/yin/ybkd/囗大/B 问/wen/wfmk/门口/B 闻/wen/wfme/门耳/B')
+shapeGroup('笔画兜底','无合适字根时再取笔画。这里只练独体字的拆法，作部件时可能整体取码。','土/tu/tuua/十一/P 八/ba/bapn/丿ㄟ/P 木/mu/muun/十ㄟ/P 门/men/mfdv/丶乛/P')
+function short(title,rule,data){
+ group(title,rule,'简码',data.split(' ').map(s=>{let [c,code]=s.split('/');return {id:'简'+c,c,code,mode:title,hint:'只输入 '+code}}))
+}
+short('一简 · 高频字','一些高频字有专门的短码。本课只练首选编码，省略确认上屏的空格。','我/W 是/U 的/D 人/R 你/N 在/Z 不/B')
+short('二简 · 常用词','官方二简词中，分别取两个字的第一键。只有词表中的词才能这样简打。','双拼/UP 拼音/PY 我们/WM 现在/XZ 简单/JD 明显/MX')
+function shapeMap(){return '<h3 style="margin-top:32px">02　小鹤音形 · 入门</h3><p>双拼加辅助码可以按需筛字。这里练习独立的小鹤音形方案，先学单字全码，再认识简码。</p>'+cards(splitAt,lessons.length-2)+'<h3>03　简码与词组</h3>'+cards(lessons.length-2,lessons.length)+'<p><a target="_blank" rel="noopener" href="https://flypy.cc/if/">官方拆分练习 ↗</a></p>'}
+function roots(){return {}}
+function extra(){return ''}
 
 show(db.seen?'home':'intro')
 </script></html>
