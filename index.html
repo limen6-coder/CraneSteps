@@ -8,6 +8,7 @@ nav{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:18px auto 
 main:not(#practice){text-align:left;max-width:1020px;width:90%;margin:5vh auto}h2{letter-spacing:-1px;margin:0 0 24px}h3{font-size:19px;margin:12px 0}article{border-radius:21px}#hero{position:relative;overflow:hidden;padding:38px 5%;background:linear-gradient(110deg,var(--paper),var(--hover));isolation:isolate}#hero svg{position:absolute;right:0;bottom:0;height:100%;max-width:58%;z-index:-1}#hero h2{font-size:clamp(26px,4vw,42px);margin:18px 0 6px}#hero p{margin:10px 0 28px}.primary{font-weight:600;padding:13px 24px}.tag{font-weight:600;color:var(--accent);letter-spacing:1px;font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid article{padding:20px 24px;margin:0}.grid b{display:block;font-size:27px;margin:13px 0 4px}.heading{margin:19px 0 8px}.card{color:var(--ink);transition:transform .15s}.card:hover{transform:translateY(-3px)}.card em{font:600 15px monospace;background:var(--hover);padding:7px 9px;border-radius:8px;color:var(--accent)}.card b{margin:24px 0 12px}.card small{line-height:2}#prefs article,#stats article{padding:24px}#themes{justify-content:flex-start}#hint{width:20px;height:20px;accent-color:var(--accent)}.record{padding:15px 0;border-bottom:1px solid var(--edge)}#end{padding:40px 8px}#end p{margin:18px}#practice{max-width:800px}#practice article{margin-top:12px}#practice h1{font-size:clamp(64px,10vh,100px)}.week{display:flex;gap:2%;align-items:end;height:140px;text-align:center}.week div{flex:1}.week span{display:block;background:var(--accent);margin:6px auto;border-radius:5px;width:50%;min-height:2px}
 @media(max-width:760px){header{height:auto;flex-direction:column;padding:12px 0 6px;gap:10px}#menu button{padding:8px;font-size:13px}.grid{grid-template-columns:1fr;gap:10px}.card{padding:17px}.card b{margin:12px 0 2px;font-size:21px}#hero{padding:24px 6%}#hero svg{max-width:48%;height:auto}#hero p{max-width:65%}main:not(#practice){margin:22px auto}.heading button{padding:5px}.grid article{display:flex;align-items:center;justify-content:space-between}.grid article b{margin:0}}
 main#view{max-width:970px;margin:4vh auto 60px;line-height:1.6}#view.focus{text-align:center;max-width:800px}#view h1{font-size:clamp(56px,10vh,90px);line-height:1.25}#view h2{margin:10px 0;font-size:clamp(24px,3.3vw,34px)}.lead{font-size:17px;max-width:620px;margin:12px auto 24px}article{padding:24px 4%}#hero p{max-width:55%;margin:14px 0 24px}.grid{margin-top:12px}.card{padding:20px;line-height:1.5}.card b{font-size:21px}.chip,kbd{display:inline-block;background:var(--key);color:var(--ink);border:1px solid var(--edge);padding:5px 12px;border-radius:9px;margin:3px;font-weight:500}kbd{font:600 19px/1.5 monospace;box-shadow:0 2px var(--shadow);min-width:38px;padding:4px 8px}.pair{margin:25px 0}.pair:last-of-type kbd,.lit{background:var(--accent);color:var(--on)}.pair small{display:block;margin-bottom:6px}.key{line-height:1.1;aspect-ratio:1.04}.key small{font-size:11px;margin-top:4px}p{line-height:1.8}#msg{height:auto;min-height:24px}#menu{flex-wrap:wrap}.warn{color:var(--ink);background:var(--hover);padding:8px}a{color:var(--accent)}.tag{font-weight:600}details{margin:15px 0}summary{cursor:pointer;color:var(--accent)}.record{gap:8px;flex-wrap:wrap}.record button{padding:8px}.track{height:6px;background:var(--edge);border-radius:10px;overflow:hidden}.track div{height:100%;background:var(--accent)}input{accent-color:var(--accent)}.grid article{padding:20px}button:focus-visible{outline:2px solid var(--accent)}@media(max-width:650px){#menu button{padding:6px 7px}#view{margin-top:12px!important}.key small{font-size:9px}.key{height:46px}.key small{overflow-wrap:anywhere}kbd{font-size:15px;padding:3px;min-width:23px}#hero p{font-size:14px}.card b{margin:12px 0 0}.grid{gap:10px}.lead{font-size:15px}}
+.demo{margin:8px auto}.demo button{font-size:13px;padding:5px 11px}.pieces{display:flex;align-items:center;justify-content:center;gap:6px}.pieces button{font-size:26px;border:1px solid var(--edge);animation:expand .35s ease-out}.pieces span{font-size:15px;font-weight:600;color:var(--accent);margin-left:10px}@keyframes expand{from{transform:translateX(calc(-1 * var(--x)));opacity:.3}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}#view:has(.demo) h1{font-size:50px;margin:0}#view:has(.demo) article{padding:10px}#view:has(.demo) p{margin:4px auto}#view:has(.demo) #board{margin-top:6px;max-width:590px}#view:has(.demo) .key{aspect-ratio:1.25}#view:has(.demo){margin-top:12px}#view #pin{font:18px/1.4 monospace}#view .grid .card{min-width:0}#view .grid .card b{font-size:20px}
 </style>
 <header><strong><svg width="36" height="36" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="var(--accent)"/><path fill="var(--on)" d="M4 10L20 17 27 8 36 13 28 12 23 28 14 32 18 24Z"/><path fill="var(--hover)" d="M4 10L18 24 23 28 20 17Z"/></svg>鹤步 <small>Crane Steps</small></strong><nav id="menu"></nav></header>
 
@@ -31,7 +32,7 @@ function save(){try{localStorage.setItem('crane6',JSON.stringify(db))}catch{vola
 let page='',step=0,run=null
 const btn=(t,fn,c='')=>`<button class="${c}" onclick="${fn}">${t}</button>`,cta=(t,f)=>btn(t,f,'primary')
 function show(p){
- page=p;V.className=['intro','play'].includes(p)?'focus':''
+ stopDemo();page=p;V.className=['intro','play'].includes(p)?'focus':''
  M.innerHTML=['首页','课程地图','练习','复习','统计','设置'].map((s,j)=>{let q=['home','map','play','review','stats','prefs'][j];return btn(s,"show('"+q+"')").replace('<button','<button aria-current="'+(p===q?'page':'false')+'"')}).join('')
  V.innerHTML=({home,map,play,stats,review,prefs,intro})[p]()+(volatile?'<p>浏览器禁止存储，进度仅本次有效。</p>':'')
  applyTheme(db.theme);scrollTo(0,0)
@@ -100,7 +101,7 @@ function play(){
  let keyboard=['qwertyuiop','asdfghjkl','zxcvbnm'].map(row=>'<div class="row">'+[...row].map(a=>btn(a.toUpperCase()+'<small>'+(on?(labels[a]||'　'):'　')+'</small>',"hit('"+a.toUpperCase()+"')",'key'+(on&&a.toUpperCase()===q.code[r.k]?' hot':'' )).replace('<button','<button id="key'+a.toUpperCase()+'"')).join('')+'</div>').join('')
  return `<section><b>${r.title}　${r.pos+1} / ${total}</b>${btn(on?'隐藏提示':'显示提示','db.help=!db.help;save();refresh()')}</section><div class="track"><div style="width:${100*r.pos/total}%"></div></div><article><p>${on?r.rule:'凭记忆输入 · 需要帮助时开启提示'}</p><small>${q.mode||"双拼 · 两键" }</small><h1>${q.c}</h1><div id="pin">${on?q.hint:'　'}</div>${extra(q)}<div id="slots">${[...q.code].map((a,i)=>'<i class="'+(i===r.k?'next':'')+'">'+(i<r.k?a:'&nbsp;')+'</i>').join('')}</div><p id="msg" aria-live="polite">${on?'下一键　'+q.code[r.k]:'第 '+(r.k+1)+' 键'}</p><div id="board">${keyboard}</div></article><footer>使用英文输入源，或点击字母键 ${btn('重新练习','start(run.j,run)')}</footer>`
 }
-function refresh(){V.innerHTML=play()}
+function refresh(){stopDemo();V.innerHTML=play()}
 function hit(a){
  let r=run;if(!r||r.done||page!=='play')return
  let q=r.list[r.pos];if(a!==q.code[r.k]){r.errors++;r.miss.push(q.id);$('key'+a).classList.add('bad');$('msg').textContent='按了 '+a+'，再试一次'+(db.help?' · 应按 '+q.code[r.k]:'');return}
@@ -160,9 +161,37 @@ function short(title,rule,data){
 }
 short('一简 · 高频字','一些高频字有专门的短码。本课只练首选编码，省略确认上屏的空格。','我/W 是/U 的/D 人/R 你/N 在/Z 不/B')
 short('二简 · 常用词','官方二简词中，分别取两个字的第一键。只有词表中的词才能这样简打。','双拼/UP 拼音/PY 我们/WM 现在/XZ 简单/JD 明显/MX')
-function shapeMap(){return '<h3 style="margin-top:32px">02　小鹤音形 · 入门</h3><p>双拼加辅助码可以按需筛字。这里练习独立的小鹤音形方案，先学单字全码，再认识简码。</p>'+cards(splitAt,lessons.length-2)+'<h3>03　简码与词组</h3>'+cards(lessons.length-2,lessons.length)+'<p><a target="_blank" rel="noopener" href="https://flypy.cc/if/">官方拆分练习 ↗</a></p>'}
-function roots(){return {}}
-function extra(){return ''}
+function shapeMap(){return '<h3 style="margin-top:32px">02　小鹤音形 · 入门</h3><p>双拼加辅助码可以按需筛字。这里练习独立的小鹤音形方案，先学单字全码，再认识简码。</p>'+rootMap()+cards(splitAt,lessons.length-2)+'<h3>03　简码与词组</h3>'+cards(lessons.length-2,lessons.length)+'<p><a target="_blank" rel="noopener" href="https://flypy.cc/if/">官方拆分练习 ↗</a></p>'}
+let demoTimer=0,frame=0
+function stopDemo(){clearInterval(demoTimer);demoTimer=0}
+const rootKeys={}
+for(let q of Object.values(catalog).filter(q=>q.parts)){
+ rootKeys[q.parts[0]]=q.code[2];rootKeys[q.parts.at(-1)]=q.code[3]
+}
+function roots(){
+ let labels={}
+ for(let [part,k] of Object.entries(rootKeys)){let x=k.toLowerCase();labels[x]=(labels[x]||'')+part}
+ return labels
+}
+function rootMap(){return '<details><summary>查看本章 '+Object.keys(rootKeys).length+' 个字根与笔画 · 点击专项练习</summary>'+Object.entries(roots()).sort().map(([k,v])=>btn(k.toUpperCase()+'　'+v,"rootDrill('"+k+"')",'chip')).join('')+'</details>'.replace('','')}
+function rootDrill(k){
+ let list=Object.values(catalog).filter(q=>q.parts&&q.code.slice(2).includes(k.toUpperCase()))
+ start(-1,{title:'字根专项 · '+k.toUpperCase(),rule:'留意 '+roots()[k]+' 在首形或末形的位置，打出完整四码。',kind:'音形',list})
+}
+function extra(q){
+ if(!q.parts||!db.help)return ''
+ frame=Math.max(0,run.k-1)
+ return '<div class="demo"><div id="parts">'+partsView(q)+'</div>'+btn('▶ 演示','demo()').replace('<button','<button id="demoBtn"')+btn('逐步 →','stopDemo();draw((frame+1)%4)')+btn('重播','stopDemo();draw(0);demo()')+'</div>'
+}
+function partsView(q){
+ let a=[...q.parts],pos=frame===1?0:frame===2?a.length-1:-1
+ let info=['双拼 '+q.code.slice(0,2),'首形 '+a[0]+' → '+q.code[2],'末形 '+a.at(-1)+' → '+q.code[3],q.code.slice(0,2)+' + '+q.code.slice(2)+' = '+q.code]
+ return '<div class="pieces">'+a.map((c,i)=>'<button style="--x:'+((i-1)*22)+'px" class="'+((i===pos||frame===3&&(i===0||i===a.length-1))?'lit':'')+'" onclick="stopDemo();draw('+(i===0?1:i===a.length-1?2:4)+')">'+c+'</button>').join('')+'<span>'+(info[frame]||'中间部分不取码')+'</span></div><small>'+({L:'从左往右',T:'从上往下',B:'先外后内',P:'笔画取码'})[q.axis]+' · 取码顺序示意</small>'
+}
+function draw(j){frame=j;$('parts').innerHTML=partsView(run.list[run.pos]);$('demoBtn').textContent=demoTimer?'暂停':'▶ 演示'}
+function demo(){if(demoTimer){stopDemo();$('demoBtn').textContent='▶ 继续';return}
+ if(frame>=3)draw(0)
+ $('demoBtn').textContent='暂停';demoTimer=setInterval(()=>{if(frame>=2)stopDemo();draw(frame+1)},1150)}
 
 show(db.seen?'home':'intro')
 </script></html>
